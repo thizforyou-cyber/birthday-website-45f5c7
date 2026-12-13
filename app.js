@@ -169,7 +169,7 @@
         : `<img src="${esc(p.src)}" alt="${esc(p.caption || `${cfg.name}, memory ${i + 1}`)}" draggable="false">`;
       return `<button class="motion-card" type="button" data-motion-index="${i}" aria-label="Open memory ${i + 1}">
         <span class="motion-card__image">${image}</span>
-        <span class="motion-card__label">MEMORY ${pad(i + 1)}</span>
+        <span class="motion-card__label">${esc(p.caption || "A moment to remember")}</span>
       </button>`;
     }).join("");
     motionTrack.innerHTML = motionCards + motionCards;
