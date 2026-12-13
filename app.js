@@ -61,6 +61,74 @@
     raf = parts.length ? requestAnimationFrame(tick) : (ctx.clearRect(0, 0, canvas.width, canvas.height), null);
   }
 
+
+  /* ───── Soft original birthday background music ───── */
+  const musicButton = $("#musicToggle");
+  let musicContext = null;
+  let musicMaster = null;
+  let musicTimer = null;
+  let musicOn = false;
+  let musicStep = 0;
+  // A gentle, original bell-like melody (not a recording of a commercial song).
+  const melody = [
+    [523.25, .30], [659.25, .30], [783.99, .42], [659.25, .30],
+    [587.33, .30], [698.46, .30], [880.00, .42], [698.46, .30],
+    [523.25, .30], [659.25, .30], [783.99, .30], [1046.50, .55],
+    [880.00, .30], [783.99, .30], [659.25, .55], [587.33, .55],
+  ];
+  function playMusicNote(freq, duration) {
+    if (!musicContext || !musicMaster || !musicOn) return;
+    const now = musicContext.currentTime;
+    const osc = musicContext.createOscillator();
+    const tone = musicContext.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    tone.gain.setValueAtTime(0.0001, now);
+    tone.gain.exponentialRampToValueAtTime(0.18, now + 0.035);
+    tone.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(tone);
+    tone.connect(musicMaster);
+    osc.start(now);
+    osc.stop(now + duration + 0.03);
+  }
+  function musicLoop() {
+    if (!musicOn) return;
+    const [freq, duration] = melody[musicStep % melody.length];
+    playMusicNote(freq, duration);
+    musicStep++;
+    musicTimer = setTimeout(musicLoop, (duration + .13) * 1000);
+  }
+  async function setMusic(enabled) {
+    if (enabled) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) throw new Error("Audio is not supported in this browser.");
+        if (!musicContext) {
+          musicContext = new AudioCtx();
+          musicMaster = musicContext.createGain();
+          musicMaster.gain.value = 0.12;
+          musicMaster.connect(musicContext.destination);
+        }
+        await musicContext.resume();
+        if (!musicOn) {
+          musicOn = true;
+          musicLoop();
+        }
+      } catch (err) {
+        musicOn = false;
+        console.warn("Background music could not start:", err);
+      }
+    } else {
+      musicOn = false;
+      clearTimeout(musicTimer);
+      if (musicContext && musicContext.state === "running") await musicContext.suspend();
+    }
+    musicButton.setAttribute("aria-pressed", String(musicOn));
+    musicButton.setAttribute("aria-label", musicOn ? "Turn background music off" : "Turn background music on");
+    musicButton.querySelector("span").textContent = musicOn ? "Music on" : "Music off";
+  }
+  musicButton.addEventListener("click", () => setMusic(!musicOn));
+
   /* ───── Gate ───── */
   document.body.classList.add("locked");
   $("#openGate").addEventListener("click", (e) => {
@@ -69,6 +137,7 @@
     document.body.classList.remove("locked");
     document.body.classList.add("ready");
     burst(r.left + r.width / 2, r.top + r.height / 2, 220);
+    setMusic(true);
     setTimeout(() => $("#gate").remove(), 1000);
   });
 
