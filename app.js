@@ -69,19 +69,19 @@
   let musicTimer = null;
   let musicOn = false;
   let musicStep = 0;
-  // A gentle, original bell-like melody (not a recording of a commercial song).
+  // Bright, celebratory original birthday melody with a light party-like bounce.
   const melody = [
-    [523.25, .30], [659.25, .30], [783.99, .42], [659.25, .30],
-    [587.33, .30], [698.46, .30], [880.00, .42], [698.46, .30],
-    [523.25, .30], [659.25, .30], [783.99, .30], [1046.50, .55],
-    [880.00, .30], [783.99, .30], [659.25, .55], [587.33, .55],
+    [659.25, .20], [783.99, .20], [880.00, .34], [783.99, .20], [659.25, .20], [587.33, .34],
+    [659.25, .20], [783.99, .20], [987.77, .34], [880.00, .20], [783.99, .20], [659.25, .34],
+    [698.46, .20], [880.00, .20], [1046.50, .34], [880.00, .20], [783.99, .20], [698.46, .34],
+    [659.25, .20], [783.99, .20], [880.00, .20], [987.77, .20], [1046.50, .48], [880.00, .48],
   ];
   function playMusicNote(freq, duration) {
     if (!musicContext || !musicMaster || !musicOn) return;
     const now = musicContext.currentTime;
     const osc = musicContext.createOscillator();
     const tone = musicContext.createGain();
-    osc.type = "sine";
+    osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, now);
     tone.gain.setValueAtTime(0.0001, now);
     tone.gain.exponentialRampToValueAtTime(0.18, now + 0.035);
@@ -106,7 +106,7 @@
         if (!musicContext) {
           musicContext = new AudioCtx();
           musicMaster = musicContext.createGain();
-          musicMaster.gain.value = 0.12;
+          musicMaster.gain.value = 0.10;
           musicMaster.connect(musicContext.destination);
         }
         await musicContext.resume();
@@ -124,8 +124,8 @@
       if (musicContext && musicContext.state === "running") await musicContext.suspend();
     }
     musicButton.setAttribute("aria-pressed", String(musicOn));
-    musicButton.setAttribute("aria-label", musicOn ? "Turn background music off" : "Turn background music on");
-    musicButton.querySelector("span").textContent = musicOn ? "Music on" : "Music off";
+    musicButton.setAttribute("aria-label", musicOn ? "Turn birthday music off" : "Turn birthday music on");
+    musicButton.querySelector("span").textContent = musicOn ? "Birthday music on" : "Birthday music off";
   }
   musicButton.addEventListener("click", () => setMusic(!musicOn));
 
@@ -199,6 +199,28 @@
     el._i = i;
     table.appendChild(el);
   });
+
+  /* Chapter three: all uploaded photos become a gently animated memory film. */
+  const motionTrack = $("#motionTrack");
+  if (motionTrack) {
+    const motionCards = photos.map((p, i) => {
+      const image = p.placeholder
+        ? placeholderHTML(i)
+        : `<img src="${esc(p.src)}" alt="${esc(p.caption || `${cfg.name}, memory ${i + 1}`)}" draggable="false">`;
+      return `<button class="motion-card" type="button" data-motion-index="${i}" aria-label="Open memory ${i + 1}">
+        <span class="motion-card__image">${image}</span>
+        <span class="motion-card__label">MEMORY ${pad(i + 1)}</span>
+      </button>`;
+    }).join("");
+    motionTrack.innerHTML = motionCards + motionCards;
+    motionTrack.addEventListener("click", (event) => {
+      const card = event.target.closest("[data-motion-index]");
+      if (card) {
+        const index = Number(card.dataset.motionIndex);
+        openPhoto(photos[index], index);
+      }
+    });
+  }
 
   function scatter(animate) {
     const W = table.clientWidth, H = table.clientHeight;
