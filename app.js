@@ -62,67 +62,26 @@
   }
 
 
-  /* ───── Soft original birthday background music ───── */
+  /* ───── Uploaded birthday background music ───── */
   const musicButton = $("#musicToggle");
-  let musicContext = null;
-  let musicMaster = null;
-  let musicTimer = null;
+  const birthdayAudio = new Audio("media/birthday.mp3");
+  birthdayAudio.loop = true;
+  birthdayAudio.preload = "auto";
+  birthdayAudio.volume = 0.55;
   let musicOn = false;
-  let musicStep = 0;
-  // Happy Birthday-style melody, synthesized locally (no external recording).
-  // Familiar tune in G major; longer notes mark the ends of each phrase.
-  const melody = [
-    [392.00, .28], [392.00, .28], [440.00, .56], [392.00, .56], [523.25, .56], [493.88, .90],
-    [392.00, .28], [392.00, .28], [440.00, .56], [392.00, .56], [587.33, .56], [523.25, .90],
-    [392.00, .28], [392.00, .28], [783.99, .56], [659.25, .56], [523.25, .56], [493.88, .56], [440.00, .90],
-    [698.46, .28], [698.46, .28], [659.25, .56], [523.25, .56], [587.33, .56], [523.25, 1.05],
-  ];
-  function playMusicNote(freq, duration) {
-    if (!musicContext || !musicMaster || !musicOn) return;
-    const now = musicContext.currentTime;
-    const osc = musicContext.createOscillator();
-    const tone = musicContext.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-    tone.gain.setValueAtTime(0.0001, now);
-    tone.gain.exponentialRampToValueAtTime(0.18, now + 0.035);
-    tone.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(tone);
-    tone.connect(musicMaster);
-    osc.start(now);
-    osc.stop(now + duration + 0.03);
-  }
-  function musicLoop() {
-    if (!musicOn) return;
-    const [freq, duration] = melody[musicStep % melody.length];
-    playMusicNote(freq, duration);
-    musicStep++;
-    musicTimer = setTimeout(musicLoop, (duration + .13) * 1000);
-  }
+
   async function setMusic(enabled) {
     if (enabled) {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) throw new Error("Audio is not supported in this browser.");
-        if (!musicContext) {
-          musicContext = new AudioCtx();
-          musicMaster = musicContext.createGain();
-          musicMaster.gain.value = 0.10;
-          musicMaster.connect(musicContext.destination);
-        }
-        await musicContext.resume();
-        if (!musicOn) {
-          musicOn = true;
-          musicLoop();
-        }
+        await birthdayAudio.play();
+        musicOn = true;
       } catch (err) {
         musicOn = false;
         console.warn("Background music could not start:", err);
       }
     } else {
+      birthdayAudio.pause();
       musicOn = false;
-      clearTimeout(musicTimer);
-      if (musicContext && musicContext.state === "running") await musicContext.suspend();
     }
     musicButton.setAttribute("aria-pressed", String(musicOn));
     musicButton.setAttribute("aria-label", musicOn ? "Turn birthday music off" : "Turn birthday music on");
