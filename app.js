@@ -69,12 +69,13 @@
   let musicTimer = null;
   let musicOn = false;
   let musicStep = 0;
-  // Bright, celebratory original birthday melody with a light party-like bounce.
+  // Happy Birthday-style melody, synthesized locally (no external recording).
+  // Familiar tune in G major; longer notes mark the ends of each phrase.
   const melody = [
-    [659.25, .20], [783.99, .20], [880.00, .34], [783.99, .20], [659.25, .20], [587.33, .34],
-    [659.25, .20], [783.99, .20], [987.77, .34], [880.00, .20], [783.99, .20], [659.25, .34],
-    [698.46, .20], [880.00, .20], [1046.50, .34], [880.00, .20], [783.99, .20], [698.46, .34],
-    [659.25, .20], [783.99, .20], [880.00, .20], [987.77, .20], [1046.50, .48], [880.00, .48],
+    [392.00, .28], [392.00, .28], [440.00, .56], [392.00, .56], [523.25, .56], [493.88, .90],
+    [392.00, .28], [392.00, .28], [440.00, .56], [392.00, .56], [587.33, .56], [523.25, .90],
+    [392.00, .28], [392.00, .28], [783.99, .56], [659.25, .56], [523.25, .56], [493.88, .56], [440.00, .90],
+    [698.46, .28], [698.46, .28], [659.25, .56], [523.25, .56], [587.33, .56], [523.25, 1.05],
   ];
   function playMusicNote(freq, duration) {
     if (!musicContext || !musicMaster || !musicOn) return;
@@ -282,61 +283,6 @@
     const el = e.target.closest(".polaroid");
     if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openPhoto(el._data, el._i); }
   });
-
-  /* ───── Videos: film strip ───── */
-  const films = $("#films");
-  if (!cfg.videos.length) {
-    films.innerHTML = [1, 2, 3].map((n) => `
-      <div class="frame frame--empty"><p>reel ${pad(n)} is waiting
-        <small>add clips to media/videos and list them in media/config.js</small></p></div>`).join("");
-  } else {
-    cfg.videos.forEach((v, i) => {
-      const b = document.createElement("button");
-      b.className = "frame";
-      b.setAttribute("aria-label", `Play video${v.caption ? ": " + v.caption : ""}`);
-      b.innerHTML = `
-        <video src="${esc(v.src)}#t=0.5" ${v.poster ? `poster="${esc(v.poster)}"` : ""} muted playsinline preload="metadata" loop></video>
-        <span class="num">REEL ${pad(i + 1)}</span>
-        <span class="play"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
-        ${v.caption ? `<span class="cap">${esc(v.caption)}</span>` : ""}`;
-      const vid = b.querySelector("video");
-      b.addEventListener("mouseenter", () => vid.play().catch(() => {}));
-      b.addEventListener("mouseleave", () => { vid.pause(); });
-      b.addEventListener("click", () => openVideo(v));
-      films.appendChild(b);
-    });
-  }
-
-  /* ───── Lightbox ───── */
-  const lb = $("#lightbox"), lbContent = $("#lbContent"), lbCaption = $("#lbCaption");
-  let lastFocus = null;
-  function openLB(html, caption) {
-    lastFocus = document.activeElement;
-    lbContent.innerHTML = html;
-    lbCaption.textContent = caption || "";
-    lb.hidden = false;
-    document.body.classList.add("locked");
-    $("#lbClose").focus();
-  }
-  function closeLB() {
-    lb.hidden = true;
-    lbContent.innerHTML = "";
-    document.body.classList.remove("locked");
-    lastFocus && lastFocus.focus();
-  }
-  function openPhoto(p, i) {
-    if (p.placeholder) {
-      openLB(`<div class="polaroid" style="position:relative;width:min(80vw,420px);cursor:default"><div class="ph">${placeholderHTML(i)}</div><p>${esc(p.caption)}</p></div>`, "add her photos in media/config.js");
-    } else {
-      openLB(`<img src="${esc(p.src)}" alt="${esc(p.caption || cfg.name)}">`, p.caption);
-    }
-  }
-  function openVideo(v) {
-    openLB(`<video src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ""} controls autoplay playsinline></video>`, v.caption);
-  }
-  $("#lbClose").addEventListener("click", closeLB);
-  lb.addEventListener("click", (e) => { if (e.target === lb) closeLB(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !lb.hidden) closeLB(); });
 
   /* ───── Letter ───── */
   $("#letterBody").innerHTML = cfg.letter.map((p) => `<p>${esc(p)}</p>`).join("");
